@@ -1,14 +1,27 @@
-from persistix import MemoryStore
+from persistix.embeddings import EmbeddingModel
+from persistix.vector_store import VectorStore
 
 
-store = MemoryStore("abc123")
+embedding_model = EmbeddingModel()
 
-store.remember("User prefers Python over JavaScript")
+# Create a completely new VectorStore
+vector_store = VectorStore(384)
 
-memories = store.recall()
+# Load the previously saved data
+vector_store.load(
+    "vectors.index",
+    "memory_ids.npy"
+)
 
-for memory in memories:
-    print("ID:", memory.id)
-    print("User:", memory.user_id)
-    print("Text:", memory.text)
-    print("Created:", memory.created_at)
+print("Vector store loaded!")
+
+# Create a new query
+query_vector = embedding_model.embed(
+    "What programming language does the user prefer?"
+)
+
+# Search the restored index
+results = vector_store.search(query_vector)
+
+print("Search results:")
+print(results)
